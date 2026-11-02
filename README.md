@@ -1,5 +1,11 @@
-# RuneLite Mute Magic Trees plugin
-The Magic Tree is special as they are the only trees with an area sound effect.
-As a player who like to play with RuneScape sounds on I can get annoyed by the shimmer sounds of the magic tree quite quickly.
-OSRS allows you to mute environment sounds, but there is currently no way that I know of to have _only_ magic tree sound effects muted.
-That is where this plugin comes in to help. The goal of this plugin is to mute magic tree area sounds while allowing all other area sounds to be played.
+# Mute Magic Trees
+
+Magic trees are the only trees with an ambient sound: a constant shimmer that plays whenever you're near one. If you play with game sounds on, it gets old fast, especially while chopping magic logs.
+
+Old School RuneScape lets you turn down all ambient sounds at once, but not one sound on its own. This plugin mutes only the magic tree shimmer and leaves every other ambient sound playing.
+
+## How it works
+
+Turn the plugin on and magic trees go quiet straight away, including trees that grow back after being chopped. Turn it off and the shimmer comes back. There are no settings.
+
+Turning the plugin on or off reloads the area around you, so you may see a short "Loading - please wait" message.

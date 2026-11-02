@@ -14,7 +14,7 @@ repositories {
 }
 
 def runeLiteVersion = 'latest.release'
-def pluginMainClass = 'com.mutemagictrees.MuteMagicTreesTest'
+def pluginMainClass = 'com.mutemagictrees.MuteMagicTreesPluginTest'
 
 dependencies {
 	compileOnly group: 'net.runelite', name:'client', version: runeLiteVersion
