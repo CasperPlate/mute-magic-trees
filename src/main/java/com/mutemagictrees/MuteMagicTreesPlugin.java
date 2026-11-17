@@ -4,7 +4,9 @@ import net.runelite.api.AmbientSoundEffect;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.events.AmbientSoundEffectCreated;
+import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.VarbitChanged;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
@@ -26,7 +28,11 @@ public class MuteMagicTreesPlugin extends Plugin
 	private ClientThread clientThread;
 
 	// The ambient sound of ObjectID.MAGICTREE. There is no gameval constant for sound effects.
+	// Magic trees grown in farming tree patches (e.g. ObjectID.MAGIC_TREE_FULLYGROWN_1) use this same sound.
 	private static final int MAGIC_TREE_AMBIENT_SOUND_ID = 3134;
+
+	// Set when a varbit changes, since that can turn a tree patch into a magic tree with an ambient sound
+	private boolean ambientSoundsChanged;
 
 	@Override
 	protected void startUp()
@@ -47,6 +53,25 @@ public class MuteMagicTreesPlugin extends Plugin
 	{
 		if (gameStateChanged.getGameState() == GameState.LOGGED_IN)
 		{
+			filterMagicTreeAmbientSound();
+		}
+	}
+
+	@Subscribe
+	public void onVarbitChanged(final VarbitChanged varbitChanged)
+	{
+		// Farming patches are multilocs: their existing ambient sound is updated in place when the patch varbit
+		// changes, without an AmbientSoundEffectCreated event. The client applies that update after this event
+		// is posted, so filter on the next client tick instead (which is still before the sound starts playing).
+		ambientSoundsChanged = true;
+	}
+
+	@Subscribe
+	public void onClientTick(final ClientTick clientTick)
+	{
+		if (ambientSoundsChanged)
+		{
+			ambientSoundsChanged = false;
 			filterMagicTreeAmbientSound();
 		}
 	}
