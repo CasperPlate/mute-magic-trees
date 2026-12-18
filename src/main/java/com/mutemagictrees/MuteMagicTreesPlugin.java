@@ -3,10 +3,12 @@ package com.mutemagictrees;
 import net.runelite.api.AmbientSoundEffect;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.WorldView;
 import net.runelite.api.events.AmbientSoundEffectCreated;
 import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.gameval.SoundEffectID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
@@ -27,9 +29,9 @@ public class MuteMagicTreesPlugin extends Plugin
 	@Inject
 	private ClientThread clientThread;
 
-	// The ambient sound of ObjectID.MAGICTREE. There is no gameval constant for sound effects.
+	// The ambient sound of ObjectID.MAGICTREE.
 	// Magic trees grown in farming tree patches (e.g. ObjectID.MAGIC_TREE_FULLYGROWN_1) use this same sound.
-	private static final int MAGIC_TREE_AMBIENT_SOUND_ID = 3134;
+	private static final int MAGIC_TREE_AMBIENT_SOUND_ID = SoundEffectID.MAGIC_TREE_LOOP;
 
 	// Set when a varbit changes, since that can turn a tree patch into a magic tree with an ambient sound
 	private boolean ambientSoundsChanged;
@@ -53,7 +55,7 @@ public class MuteMagicTreesPlugin extends Plugin
 	{
 		if (gameStateChanged.getGameState() == GameState.LOGGED_IN)
 		{
-			filterMagicTreeAmbientSound();
+			filterMagicTreeAmbientSound(client.getTopLevelWorldView());
 		}
 	}
 
@@ -72,7 +74,7 @@ public class MuteMagicTreesPlugin extends Plugin
 		if (ambientSoundsChanged)
 		{
 			ambientSoundsChanged = false;
-			filterMagicTreeAmbientSound();
+			filterMagicTreeAmbientSound(client.getTopLevelWorldView());
 		}
 	}
 
@@ -82,7 +84,7 @@ public class MuteMagicTreesPlugin extends Plugin
 		// a magic tree growing back after being chopped adds its sound again after the scene has loaded
 		if (ambientSoundEffectCreated.getAmbientSoundEffect().getSoundEffectId() == MAGIC_TREE_AMBIENT_SOUND_ID)
 		{
-			filterMagicTreeAmbientSound();
+			filterMagicTreeAmbientSound(ambientSoundEffectCreated.getWorldView());
 		}
 	}
 
@@ -97,9 +99,9 @@ public class MuteMagicTreesPlugin extends Plugin
 		});
 	}
 
-	private void filterMagicTreeAmbientSound()
+	private void filterMagicTreeAmbientSound(final WorldView worldView)
 	{
-		final Iterator<AmbientSoundEffect> iterator = client.getAmbientSoundEffects().iterator();
+		final Iterator<AmbientSoundEffect> iterator = worldView.getAmbientSoundEffects().iterator();
 
 		while (iterator.hasNext())
 		{

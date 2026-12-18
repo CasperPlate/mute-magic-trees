@@ -7,6 +7,7 @@ import net.runelite.api.AmbientSoundEffect;
 import net.runelite.api.Client;
 import net.runelite.api.Deque;
 import net.runelite.api.GameState;
+import net.runelite.api.WorldView;
 import net.runelite.api.events.AmbientSoundEffectCreated;
 import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.GameStateChanged;
@@ -47,6 +48,9 @@ public class MuteMagicTreesPluginUnitTest
 	@Bind
 	private ClientThread clientThread;
 
+	@Mock
+	private WorldView worldView;
+
 	@Inject
 	private MuteMagicTreesPlugin plugin;
 
@@ -57,7 +61,8 @@ public class MuteMagicTreesPluginUnitTest
 	{
 		Guice.createInjector(BoundFieldModule.of(this)).injectMembers(this);
 
-		lenient().when(client.getAmbientSoundEffects()).thenReturn(new ListDeque(sounds));
+		lenient().when(client.getTopLevelWorldView()).thenReturn(worldView);
+		lenient().when(worldView.getAmbientSoundEffects()).thenReturn(new ListDeque(sounds));
 		lenient().doAnswer(invocation ->
 		{
 			((Runnable) invocation.getArgument(0)).run();
@@ -94,7 +99,7 @@ public class MuteMagicTreesPluginUnitTest
 		final AmbientSoundEffect magicTree = sound(MAGIC_TREE_SOUND);
 		sounds.add(magicTree);
 
-		plugin.onAmbientSoundEffectCreated(new AmbientSoundEffectCreated(magicTree));
+		plugin.onAmbientSoundEffectCreated(new AmbientSoundEffectCreated(worldView, magicTree));
 
 		assertEquals(0, sounds.size());
 	}
@@ -105,9 +110,9 @@ public class MuteMagicTreesPluginUnitTest
 		final AmbientSoundEffect other = sound(OTHER_SOUND);
 		sounds.add(other);
 
-		plugin.onAmbientSoundEffectCreated(new AmbientSoundEffectCreated(other));
+		plugin.onAmbientSoundEffectCreated(new AmbientSoundEffectCreated(worldView, other));
 
-		verify(client, never()).getAmbientSoundEffects();
+		verify(worldView, never()).getAmbientSoundEffects();
 	}
 
 	@Test
@@ -120,7 +125,7 @@ public class MuteMagicTreesPluginUnitTest
 
 		// the client posts VarbitChanged before it updates the patch's sound, so nothing should be filtered yet
 		plugin.onVarbitChanged(new VarbitChanged());
-		verify(client, never()).getAmbientSoundEffects();
+		verify(worldView, never()).getAmbientSoundEffects();
 
 		when(patch.getSoundEffectId()).thenReturn(MAGIC_TREE_SOUND);
 		plugin.onClientTick(new ClientTick());
@@ -134,7 +139,7 @@ public class MuteMagicTreesPluginUnitTest
 		plugin.onClientTick(new ClientTick());
 		plugin.onClientTick(new ClientTick());
 
-		verify(client, never()).getAmbientSoundEffects();
+		verify(worldView, never()).getAmbientSoundEffects();
 	}
 
 	@Test
@@ -145,7 +150,7 @@ public class MuteMagicTreesPluginUnitTest
 		plugin.onClientTick(new ClientTick());
 		plugin.onClientTick(new ClientTick());
 
-		verify(client, times(1)).getAmbientSoundEffects();
+		verify(worldView, times(1)).getAmbientSoundEffects();
 	}
 
 	@Test
